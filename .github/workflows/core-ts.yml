@@ -6,6 +6,10 @@ on:
       issue-prefix:
         required: true
         type: string
+      size-ignored:
+        required: false
+        type: string
+        default: ''
 permissions:
   contents: read
 jobs:
