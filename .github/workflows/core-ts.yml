@@ -1,0 +1,25 @@
+# HQ-68 test: a TypeScript core, called like core.yml, so check names come out as "core / <job>".
+name: core-ts
+on:
+  workflow_call:
+    inputs:
+      issue-prefix:
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  text:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: ThePearPoet143/ci/.github/actions/text-check-node24@lishiyuadev/hq-68-test-check-names-pinned-node-and-dry-run
+        with:
+          issue-prefix: ${{ inputs.issue-prefix }}
+  text-mjs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: ThePearPoet143/ci/.github/actions/text-check-node24-mjs@lishiyuadev/hq-68-test-check-names-pinned-node-and-dry-run
+        with:
+          issue-prefix: ${{ inputs.issue-prefix }}

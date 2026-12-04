@@ -1,0 +1,10 @@
+# HQ-68 test: Node pinned by the action (node24), entry file in TypeScript.
+name: Text check (node24, .ts entry)
+description: HQ-68 test.
+inputs:
+  issue-prefix:
+    description: The repo's Linear issue key, such as HQ.
+    required: true
+runs:
+  using: node24
+  main: main.ts
