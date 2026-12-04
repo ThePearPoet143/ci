@@ -1,0 +1,27 @@
+# HQ-67 test: run the PowerShell and TypeScript text checks over every PR and compare.
+name: hq67-compare
+on:
+  push:
+    branches: ['lishiyuadev/hq-67-**']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Collect every PR's title and description
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for r in ci ci-sandbox fleet; do
+            gh api --paginate "repos/ThePearPoet143/$r/pulls?state=all&per_page=100" \
+              -q ".[] | {repo: \"$r\", n: .number, title: .title, body: (.body // \"\"), base: .base.ref}"
+          done > corpus.jsonl
+          wc -l corpus.jsonl
+      - name: Today's check (PowerShell)
+        shell: pwsh
+        run: ./.github/hq67/old.ps1 -Corpus corpus.jsonl -Out old.json
+      - name: The TypeScript check, compared
+        run: node .github/hq67/compare.ts corpus.jsonl old.json
