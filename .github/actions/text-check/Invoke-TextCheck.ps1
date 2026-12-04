@@ -18,8 +18,8 @@ $problems = if ($PSBoundParameters.ContainsKey('IssueTitle')) {
     if ($SettingsPath -and (Test-Path -LiteralPath $SettingsPath)) {
         $set = Get-Content -Raw -LiteralPath $SettingsPath | ConvertFrom-Json
         if ($set.writing.pr.'body.max-words') { $maxWords = [int]$set.writing.pr.'body.max-words' }
-        Write-Output "Text check: word limit $maxWords, from the base branch's .github/ci-settings.json"
-    } else { Write-Output "Text check: word limit $maxWords, the default" }
+        Write-Host "Text check: word limit $maxWords, from the base branch's .github/ci-settings.json"
+    } else { Write-Host "Text check: word limit $maxWords, the default" }
     @(Test-PrTitle $Title $IssuePrefix $BaseRef) + @(Test-PrBody (Get-PrType $Title) $Body $maxWords)
 }
 $problems = @($problems | Where-Object { $_ })
