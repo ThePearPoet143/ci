@@ -33,7 +33,7 @@ function Get-Section([string]$Body, [string]$Heading) {
     if ($m.Success) { $m.Groups[1].Value.Trim() } else { $null }
 }
 
-function Test-PrBody([string]$Type, [string]$Body) {
+function Test-PrBody([string]$Type, [string]$Body, [int]$MaxWords = 120) {
     $lines = $Body.TrimEnd() -split "`r?`n"
     $last = $lines[-1].Trim()
     $sections = ($lines | Select-Object -SkipLast 1) -join "`n"
@@ -42,7 +42,7 @@ function Test-PrBody([string]$Type, [string]$Body) {
         $found[$name] = Get-Section $sections $name
         if ([string]::IsNullOrWhiteSpace($found[$name])) { "Description: needs a ""## $name"" section" }
     }
-    if (($n = Get-WordCount "$($found.Problem) $($found.Change)") -gt 120) { "Problem and Change: $n words, over 120" }
+    if (($n = Get-WordCount "$($found.Problem) $($found.Change)") -gt $MaxWords) { "Problem and Change: $n words, over $MaxWords" }
 
     $verification = [string]$found.Verification
     if ($verification -and $verification -notmatch '(?im)^\W*Not checked:[ \t]*\S') {

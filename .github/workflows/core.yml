@@ -29,9 +29,18 @@ jobs:
           repository: ${{ job.workflow_repository }}
           ref: ${{ job.workflow_sha }}
           path: .ci
+      # HQ-66 test: the settings file from the PR's base commit, never from the PR itself
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .base
+          sparse-checkout: .github/ci-settings.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - uses: ./.ci/.github/actions/text-check
         with:
           issue-prefix: ${{ inputs.issue-prefix }}
+          settings-path: .base/.github/ci-settings.json
 
   size:
     if: github.event_name == 'pull_request'

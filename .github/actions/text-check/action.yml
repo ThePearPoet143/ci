@@ -4,6 +4,10 @@ inputs:
   issue-prefix:
     description: The repo's Linear issue key, such as HQ.
     required: true
+  settings-path:
+    description: The repo's settings file, read from the PR's base branch (HQ-66 test).
+    required: false
+    default: ''
 runs:
   using: composite
   steps:
@@ -14,4 +18,5 @@ runs:
         PR_BODY: ${{ github.event.pull_request.body }}
         ISSUE_PREFIX: ${{ inputs.issue-prefix }}
         BASE_REF: ${{ github.event.pull_request.base.ref }}
+        SETTINGS_PATH: ${{ inputs.settings-path }}
       run: '& "$env:GITHUB_ACTION_PATH/Invoke-TextCheck.ps1"'
