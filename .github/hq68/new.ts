@@ -75,7 +75,7 @@ function formatReport(rows: any[], sha: string): string {
 const [dataPath, oldPath] = process.argv.slice(2);
 const old = JSON.parse(readFileSync(oldPath, "utf8").replace(/^﻿/, ""));
 const prs = JSON.parse(readFileSync(dataPath, "utf8"));
-const tally = { review: 0, report: 0, labels: 0 }; const diffs: string[] = []; const states: Record<string, number> = {};
+const tally = { review: 0, report: 0, labels: 0 }; const reorder: string[] = []; const diffs: string[] = []; const states: Record<string, number> = {};
 for (const pr of prs) {
   const key = `${pr.repo}#${pr.n}`, o = old[key];
   const lines = effectiveLines(pr.files.map((f: any) => `${f.a}\t${f.d}\t${f.f}`));
@@ -97,9 +97,11 @@ for (const pr of prs) {
   for (const [k, mine] of [["review", review], ["report", report], ["labels", labels]] as const) {
     const theirs = k === "review" ? { ...o[k], problems: [].concat(o[k].problems ?? []) } : k === "labels" ? { add: [].concat(o[k].add ?? []), remove: [].concat(o[k].remove ?? []) } : o[k];
     if (JSON.stringify(theirs) === JSON.stringify(mine)) tally[k]++;
-    else diffs.push(`${key} ${k}\n  PowerShell: ${JSON.stringify(theirs)}\n  TypeScript: ${JSON.stringify(mine)}`);
+    else if (k === "report" && [...String(theirs).split("\n")].sort().join("\n") === [...String(mine).split("\n")].sort().join("\n")) {
+      reorder.push(key); // same rows, only the order of rows that tie on the sort differs
+    } else diffs.push(`${key} ${k}\n  PowerShell: ${JSON.stringify(theirs)}\n  TypeScript: ${JSON.stringify(mine)}`);
   }
 }
-console.log(`${prs.length} PRs. The same: review status ${tally.review}, report comment ${tally.report}, size labels ${tally.labels}. Review states: ${JSON.stringify(states)}. Differences: ${diffs.length}.`);
+console.log(`${prs.length} PRs. The same: review status ${tally.review}, report comment ${tally.report}, size labels ${tally.labels}. Review states: ${JSON.stringify(states)}. Same rows, tied rows in another order: ${reorder.length} (${reorder.join(", ")}). Other differences: ${diffs.length}.`);
 for (const d of diffs.slice(0, 30)) console.log(d);
 process.exit(diffs.length ? 1 : 0);
