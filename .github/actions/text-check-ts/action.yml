@@ -1,0 +1,18 @@
+# HQ-67 test: the TypeScript text check, callable from another repo.
+name: Text check (TypeScript test)
+description: Checks a PR's title and description against ci's rules, in TypeScript.
+inputs:
+  issue-prefix:
+    description: The repo's Linear issue key, such as HQ.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Check the title and description
+      shell: bash
+      env:
+        PR_TITLE: ${{ github.event.pull_request.title }}
+        PR_BODY: ${{ github.event.pull_request.body }}
+        ISSUE_PREFIX: ${{ inputs.issue-prefix }}
+        BASE_REF: ${{ github.event.pull_request.base.ref }}
+      run: node --version && node "$GITHUB_ACTION_PATH/text-check.ts"

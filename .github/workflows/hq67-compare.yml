@@ -25,3 +25,25 @@ jobs:
         run: ./.github/hq67/old.ps1 -Corpus corpus.jsonl -Out old.json
       - name: The TypeScript check, compared
         run: node .github/hq67/compare.ts corpus.jsonl old.json
+
+  size:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Clone each repo with every PR's commits
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for r in ci ci-sandbox fleet; do
+            git clone -q "https://github.com/ThePearPoet143/$r" "repos/$r"
+            git -C "repos/$r" fetch -q origin '+refs/pull/*/head:refs/pr/*'
+            gh api --paginate "repos/ThePearPoet143/$r/pulls?state=all&per_page=100" \
+              -q ".[] | {repo: \"$r\", repoFull: \"ThePearPoet143/$r\", n: .number, base: .base.sha, head: .head.sha, baseRef: .base.ref, headRef: .head.ref, headRepo: (.head.repo.full_name // \"\"), labels: [.labels[].name]}"
+          done > size-corpus.jsonl
+          wc -l size-corpus.jsonl
+      - name: Today's size check (PowerShell)
+        shell: pwsh
+        run: ./.github/hq67/size-old.ps1 -Corpus size-corpus.jsonl -Out size-old.json
+      - name: The TypeScript size check, compared
+        run: node .github/hq67/size-compare.ts size-corpus.jsonl size-old.json
